@@ -5,7 +5,7 @@
 FROM rust:1.99.1-slim-trixie AS builder
 
 ARG TARGETARCH
-ARG FERRON_REV=eabdbdc2079e5c92a80c4cdb324a8d2d6094cc6d
+ARG FERRON_REV=63648d8c93d214f70686a0db72cfaec778f57156
 
 RUN sed -i 's|http://deb.debian.org/debian$|http://ftp.hk.debian.org/debian|' /etc/apt/sources.list.d/debian.sources && \
     apt-get update && apt-get install -y --no-install-recommends \
@@ -76,7 +76,7 @@ ENTRYPOINT ["/usr/local/bin/abuse-definitions-init"]
 # Bump TAILSCALE_VERSION when updating; see https://pkgs.tailscale.com/stable/
 FROM alpine:3.24.3 AS tailscale-fetch
 ARG TARGETARCH
-ARG TAILSCALE_VERSION=1.104.7
+ARG TAILSCALE_VERSION=1.106.4
 RUN apk add --no-cache ca-certificates && \
     case "${TARGETARCH}" in \
       amd64) ts_arch=amd64 ;; \

@@ -243,7 +243,7 @@ fn open(
 ) -> Result<Reader<Vec<u8>>, Box<dyn std::error::Error + Send + Sync>> {
     let reader = Reader::open_readfile(path)?;
     let expected = if index == 0 { "Country" } else { "ASN" };
-    if !reader.metadata.database_type.contains(expected) {
+    if !reader.metadata().database_type.contains(expected) {
         return Err(format!("expected {expected} database").into());
     }
     Ok(reader)
