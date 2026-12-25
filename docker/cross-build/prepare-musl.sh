@@ -8,7 +8,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 DEFAULT_OUTPUT_DIR="${SCRIPT_DIR}/../sysroots/prepared"
 
 ALPINE_MIRROR="https://mirror.xtom.com.hk/alpine"
-ALPINE_VERSION="3.24"
+ALPINE_VERSION="3.25"
 ALPINE_REPO="main"
 
 SUPPORTED_TARGETS=(

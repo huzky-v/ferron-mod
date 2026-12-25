@@ -2,13 +2,13 @@
 
 # Build Ferron and its companion tools against a musl sysroot. The upstream
 # revision matches the Ferron git dependencies in crates/*/Cargo.toml.
-FROM rust:1.99.1-slim-trixie AS builder
+FROM rust:1.100.1-slim-trixie AS builder
 
 ARG TARGETARCH
 ARG FERRON_REV=63648d8c93d214f70686a0db72cfaec778f57156
 
 RUN sed -i 's|http://deb.debian.org/debian$|http://ftp.hk.debian.org/debian|' /etc/apt/sources.list.d/debian.sources && \
-    apt-get update && apt-get install -y --no-install-recommends \
+    apt-get update && apt-get upgrade -y && apt-get install -y --no-install-recommends \
     bash ca-certificates clang cmake curl git libclang-dev lld llvm make \
     nasm perl pkg-config python3 && \
     rm -rf /var/lib/apt/lists/*
@@ -52,8 +52,8 @@ RUN --mount=type=cache,id=ferron-cargo-registry,target=/usr/local/cargo/registry
     BUILD_VARIANT=tailscale bash docker/build-musl.sh "${target}" "/opt/sysroots/musl-${target}" /out
 
 # Small runtime with CA certificates for outbound HTTPS.
-FROM alpine:3.24.3 AS runtime-base
-RUN apk add --no-cache ca-certificates && \
+FROM alpine:3.25.1 AS runtime-base
+RUN apk upgrade --no-cache && apk add --no-cache ca-certificates && \
     addgroup -S -g 65532 ferron && adduser -S -D -H -u 65532 -G ferron ferron && \
     mkdir -p /etc/ferron /var/lib/ferron /var/log/ferron /var/www/static /var/cache/ferron-acme && \
     chown -R ferron:ferron /var/lib/ferron /var/log/ferron /var/cache/ferron-acme
@@ -65,19 +65,19 @@ ENTRYPOINT ["/usr/local/bin/ferron"]
 CMD ["run", "--config", "/etc/ferron/ferron.conf"]
 
 # One-shot schema initializer; sqlite3 also lets operators manage DB rows.
-FROM alpine:3.24.3 AS definitions-init
-RUN apk add --no-cache sqlite && mkdir -p /var/lib/ferron
+FROM alpine:3.25.1 AS definitions-init
+RUN apk upgrade --no-cache && apk add --no-cache sqlite && mkdir -p /var/lib/ferron
 COPY --from=builder-full /out/abuse-definitions-init /usr/local/bin/abuse-definitions-init
 ENTRYPOINT ["/usr/local/bin/abuse-definitions-init"]
 
 # Official static Tailscale binaries.
-# Alpine 3.24's apk tailscale (1.98.x) lags upstream security releases, and
+# Alpine's apk tailscale can lag upstream security releases, and
 # userspace networking needs only these two static binaries at runtime.
 # Bump TAILSCALE_VERSION when updating; see https://pkgs.tailscale.com/stable/
-FROM alpine:3.24.3 AS tailscale-fetch
+FROM alpine:3.25.1 AS tailscale-fetch
 ARG TARGETARCH
-ARG TAILSCALE_VERSION=1.106.4
-RUN apk add --no-cache ca-certificates && \
+ARG TAILSCALE_VERSION=1.106.6
+RUN apk upgrade --no-cache && apk add --no-cache ca-certificates && \
     case "${TARGETARCH}" in \
       amd64) ts_arch=amd64 ;; \
       arm64) ts_arch=arm64 ;; \
